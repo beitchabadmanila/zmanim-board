@@ -1290,6 +1290,7 @@ body,.file-card{-webkit-font-smoothing:antialiased;text-rendering:geometricPreci
     var nowMins = mn.getHours() * 60 + mn.getMinutes();
     var abs = g2abs(y, m, d);
     if (nowMins > dayState.sunsetMins) abs += 1;
+    dayState.laila = nowMins > dayState.sunsetMins;
     var h = abs2hebrew(abs);
     dayState.hebrew = hebrewDateStr(h);
     dayState.special = specialDays(h, abs);
@@ -1399,6 +1400,7 @@ body,.file-card{-webkit-font-smoothing:antialiased;text-rendering:geometricPreci
     var nowMins = mn.getHours() * 60 + mn.getMinutes();
     var abs = g2abs(+parts[0], +parts[1], +parts[2]);
     if (nowMins > dayState.sunsetMins) abs += 1;
+    dayState.laila = nowMins > dayState.sunsetMins;
     var h = abs2hebrew(abs);
     dayState.hebrew = hebrewDateStr(h);
     dayState.special = specialDays(h, abs);
@@ -1418,9 +1420,10 @@ body,.file-card{-webkit-font-smoothing:antialiased;text-rendering:geometricPreci
   }
   var G_WEEKDAYS = ["\u05D9\u05D5\u05DD \u05E8\u05D0\u05E9\u05D5\u05DF", "\u05D9\u05D5\u05DD \u05E9\u05E0\u05D9", "\u05D9\u05D5\u05DD \u05E9\u05DC\u05D9\u05E9\u05D9", "\u05D9\u05D5\u05DD \u05E8\u05D1\u05D9\u05E2\u05D9", "\u05D9\u05D5\u05DD \u05D7\u05DE\u05D9\u05E9\u05D9", "\u05D9\u05D5\u05DD \u05E9\u05D9\u05E9\u05D9", "\u05E9\u05D1\u05EA"];
   function wdLabel(mn) {
-    var nm = mn.getHours() * 60 + mn.getMinutes();
-    var add = (dayState.sunsetMins && nm > dayState.sunsetMins) ? 1 : 0;
-    return G_WEEKDAYS[(mn.getDay() + add) % 7];
+    return G_WEEKDAYS[mn.getDay()];
+  }
+  function hebDisp() {
+    return (dayState.laila ? "\u05DC\u05D9\u05DC " : "") + dayState.hebrew;
   }
   function esc(s) {
     return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -1525,10 +1528,25 @@ body,.file-card{-webkit-font-smoothing:antialiased;text-rendering:geometricPreci
   }
   var FIRST_SLIDE_SECONDS = 10.5;
   var MINYAN_EN_SECONDS = 5;
+  function hySeconds() {
+    var el = document.getElementById("zb-hy-body");
+    var n = el ? (el.textContent || "").length : 0;
+    return Math.min(45, Math.max(12, Math.round(8 + n / 20)));
+  }
+  function slideSeconds(i) {
+    var c = slideEls[i] ? slideEls[i].className : "";
+    if (i === 0) return FIRST_SLIDE_SECONDS;
+    if (c.indexOf("zb-slide-zmanim") !== -1) return 12;
+    if (c.indexOf("zb-slide-minyan-en") !== -1) return 8;
+    if (c.indexOf("zb-slide-minyan") !== -1) return 12;
+    if (c.indexOf("zb-slide-hy") !== -1) return hySeconds();
+    if (c.indexOf("zb-slide-quiet") !== -1) return 5;
+    if (c.indexOf("zb-slide-yechi") !== -1) return 5;
+    return SLIDE_SECONDS;
+  }
   function restartRotation() {
     if (rotTimer) clearTimeout(rotTimer);
-    var isEnMinyan = slideEls[currentSlide] && slideEls[currentSlide].className.indexOf("zb-slide-minyan-en") !== -1;
-    var wait = (currentSlide === 0 ? FIRST_SLIDE_SECONDS : (isEnMinyan ? MINYAN_EN_SECONDS : SLIDE_SECONDS)) * 1e3;
+    var wait = slideSeconds(currentSlide) * 1e3;
     rotTimer = setTimeout(function() {
       showSlide((currentSlide + 1) % slideEls.length);
       restartRotation();
@@ -1551,8 +1569,8 @@ body,.file-card{-webkit-font-smoothing:antialiased;text-rendering:geometricPreci
     var mn = manilaNow();
     setText("zb-clock", clockHtml(mn));
     setText("zb-mc-hm", p2(mn.getHours()) + ":" + p2(mn.getMinutes()));
-    setText("zb-mc-d", esc(wdLabel(mn) + (dayState.hebrew ? " \u2022 " + dayState.hebrew : "")));
-    var dates = wdLabel(mn) + (dayState.hebrew ? " \u2022 " + dayState.hebrew : "") + (dayState.parasha ? " \u2022 " + dayState.parasha : "");
+    setText("zb-mc-d", esc(wdLabel(mn) + (dayState.hebrew ? " \u2022 " + hebDisp() : "")));
+    var dates = wdLabel(mn) + (dayState.hebrew ? " \u2022 " + hebDisp() : "") + (dayState.parasha ? " \u2022 " + dayState.parasha : "");
     setText("zb-dates", esc(dates));
     var spEl = document.getElementById("zb-special-wrap");
     if (spEl) {
@@ -1585,7 +1603,7 @@ body,.file-card{-webkit-font-smoothing:antialiased;text-rendering:geometricPreci
     setText("zb-shabbat-title", esc(dayState.parasha || "\u05E9\u05D1\u05EA"));
     setText("zb-candles", dayState.candles || "\u2014");
     setText("zb-havdalah", dayState.havdalah || "\u2014");
-    setText("zb-hy-date", wdLabel(mn) + (dayState.hebrew ? " \u2022 " + esc(dayState.hebrew) : ""));
+    setText("zb-hy-date", wdLabel(mn) + (dayState.hebrew ? " \u2022 " + esc(hebDisp()) : ""));
     var hyRaw = hayomyom_default[dayState.hyKey];
     var hy = hyRaw ? hyRaw.split("~").join(String.fromCharCode(10)) : hyRaw;
     setText("zb-hy-body", esc(hy || "\u05D0\u05D9\u05DF \u05E8\u05E9\u05D5\u05DE\u05D4 \u05D6\u05DE\u05D9\u05E0\u05D4 \u05DC\u05D4\u05D9\u05D5\u05DD."));
@@ -1596,8 +1614,8 @@ body,.file-card{-webkit-font-smoothing:antialiased;text-rendering:geometricPreci
     if (!el) return;
     var sz = 56;
     el.style.fontSize = sz + "px";
-    var maxH = 620;
-    while (sz > 26 && el.scrollHeight > maxH) {
+    var maxH = 640;
+    while (sz > 22 && el.scrollHeight > maxH) {
       sz -= 2;
       el.style.fontSize = sz + "px";
     }
