@@ -613,10 +613,27 @@ body {
   line-height: 1.25;
 }
 .zb-dedication-line {
-  margin-top: 12px;
-  font-size: 20px;
-  font-size: 30px;
-  color: #c9b98a;
+  position: relative;
+  margin-top: 34px;
+  padding-top: 30px;
+  font-family: "Frank Ruhl Libre", Georgia, serif;
+  font-size: 66px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: #e6c26a;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
+  unicode-bidi: isolate;
+}
+.zb-dedication-line:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 420px;
+  height: 2px;
+  margin-left: -210px;
+  background: linear-gradient(90deg, rgba(230, 194, 106, 0) 0%, rgba(230, 194, 106, 0.95) 50%, rgba(230, 194, 106, 0) 100%);
 }
 .zb-dedication-footer {
   margin-top: 26px;
@@ -881,7 +898,8 @@ body,.file-card{-webkit-font-smoothing:antialiased;text-rendering:geometricPreci
 
   // src/main.tsx
   var DEDICATIONS = [
-    { name: "\u05DC\u05D6\u05DB\u05D5\u05EA \u05D4\u05E8\u05D1\u05D9 \u05E9\u05DC\u05D9\u05D8\u05F4\u05D0 \u05DE\u05DC\u05DA \u05D4\u05DE\u05E9\u05D9\u05D7" }
+    { name: "\u05DC\u05D6\u05DB\u05D5\u05EA \u05D4\u05E8\u05D1\u05D9 \u05E9\u05DC\u05D9\u05D8\u05F4\u05D0 \u05DE\u05DC\u05DA \u05D4\u05DE\u05E9\u05D9\u05D7",
+      line: "\u05DC\u05E2\"נ \u05D6\u05DE\u05D9\u05E8\u05D4 \u05D2'\u05E0\u05D8 \u05D1\u05EA \u05E1\u05DC\u05D7" }
   ];
   var DEDICATIONS_PHONE = "+63 917 825 1770";
   var LAT = 14.5995;
@@ -1483,13 +1501,13 @@ body,.file-card{-webkit-font-smoothing:antialiased;text-rendering:geometricPreci
       h += '<div class="zb-dedications">';
       for (var j = 0; j < DEDICATIONS.length; j++) {
         h += '<div class="zb-dedication"><span class="zb-fc zb-fc-tl"></span><span class="zb-fc zb-fc-tr"></span><span class="zb-fc zb-fc-bl"></span><span class="zb-fc zb-fc-br"></span><div class="zb-dedication-name">' + esc(DEDICATIONS[j].name).replace(/^(\u05DC\u05D6\u05DB\u05D5\u05EA) /, "$1<br>") + "</div>";
-        if (DEDICATIONS[j].line) h += '<div class="zb-dedication-line">' + esc(DEDICATIONS[j].line || "") + "</div>";
+        if (DEDICATIONS[j].line) h += '<div class="zb-dedication-line" dir="rtl">' + esc(DEDICATIONS[j].line || "") + "</div>";
         h += "</div>";
       }
       h += "</div>";
     }
     if (!DEDICATION_MINIMAL) h += '<div class="zb-dedication-footer" dir="rtl">\u05DC\u05D4\u05E7\u05D3\u05E9\u05D5\u05EA: <span dir="ltr">' + esc(DEDICATIONS_PHONE) + "</span></div>";
-    h += '<div class="zb-ded-contact" dir="rtl">\u05DC\u05D4\u05E7\u05D3\u05E9\u05EA \u05D9\u05D5\u05DD \u05DC\u05D6\u05DB\u05D5\u05EA \u05D9\u05E7\u05D9\u05E8\u05D9\u05DA \u05E0\u05D9\u05EA\u05DF \u05DC\u05E4\u05E0\u05D5\u05EA \u05DC<span dir="ltr">+63 917 825 1770</span></div>';
+    h += '<div class="zb-ded-contact" dir="rtl">\u05DC\u05D4\u05E7\u05D3\u05E9\u05EA \u05D9\u05D5\u05DD \u05DC\u05D6\u05DB\u05D5\u05EA \u05D9\u05E7\u05D9\u05E8\u05D9\u05DA \u05E0\u05D9\u05EA\u05DF \u05DC\u05E4\u05E0\u05D5\u05EA \u05DC <span dir="ltr">+63 917 825 1770</span></div>';
     h += "</section>";
     h += '<section class="zb-slide zb-slide-yechi"><div class="zb-fin-wrap zb-fin-above"><svg class="zb-fin" width="760" height="150" viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="zbfl" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#e6c26a" stop-opacity="0"/><stop offset="1" stop-color="#f6dc92"/></linearGradient><linearGradient id="zbfr" gradientUnits="userSpaceOnUse" x1="740" y1="0" x2="460" y2="0"><stop offset="0" stop-color="#e6c26a" stop-opacity="0"/><stop offset="1" stop-color="#f6dc92"/></linearGradient><linearGradient id="zbfc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#d4a94a"/></linearGradient></defs><g fill="none" stroke="#e6c26a" stroke-width="3" stroke-linecap="round"><path d="M20 98H300" stroke="url(#zbfl)"/><path d="M740 98H460" stroke="url(#zbfr)"/><path d="M300 98C318 98 322 80 338 80C350 80 352 92 342 94" /><path d="M460 98C442 98 438 80 422 80C410 80 408 92 418 94"/><path d="M318 98C326 112 344 114 352 104" stroke-width="2"/><path d="M442 98C434 112 416 114 408 104" stroke-width="2"/></g><g fill="url(#zbfc)" stroke="#b8872e" stroke-width="1.5" stroke-linejoin="round"><path d="M330 112L322 52L350 76L365 38L380 70L395 38L410 76L438 52L430 112Z"/><rect x="330" y="112" width="100" height="12" rx="3"/></g><g fill="#fff3c4"><circle cx="322" cy="48" r="6"/><circle cx="365" cy="33" r="6"/><circle cx="380" cy="64" r="5"/><circle cx="395" cy="33" r="6"/><circle cx="438" cy="48" r="6"/></g><g fill="#e6c26a"><path d="M380 134l8 8-8 8-8-8z"/><circle cx="20" cy="98" r="3"/><circle cx="740" cy="98" r="3"/><circle cx="352" cy="140" r="3"/><circle cx="408" cy="140" r="3"/></g></svg></div><div class="zb-yechi">\u05D9\u05D7\u05D9 \u05D0\u05D3\u05D5\u05E0\u05E0\u05D5 \u05DE\u05D5\u05E8\u05E0\u05D5 \u05D5\u05E8\u05D1\u05D9\u05E0\u05D5<br>\u05DE\u05DC\u05DA \u05D4\u05DE\u05E9\u05D9\u05D7 \u05DC\u05E2\u05D5\u05DC\u05DD \u05D5\u05E2\u05D3</div><div class="zb-fin-wrap zb-fin-below"><svg class="zb-fin2" width="760" height="110" viewBox="0 0 760 110" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="zbgl" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#e6c26a" stop-opacity="0"/><stop offset="1" stop-color="#f6dc92"/></linearGradient><linearGradient id="zbgr" gradientUnits="userSpaceOnUse" x1="740" y1="0" x2="460" y2="0"><stop offset="0" stop-color="#e6c26a" stop-opacity="0"/><stop offset="1" stop-color="#f6dc92"/></linearGradient><linearGradient id="zbgc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#d4a94a"/></linearGradient></defs><g fill="none" stroke="#e6c26a" stroke-width="3" stroke-linecap="round"><path d="M20 55H290" stroke="url(#zbgl)"/><path d="M740 55H470" stroke="url(#zbgr)"/><path d="M290 55C304 55 308 36 324 36C338 36 338 50 328 52"/><path d="M470 55C456 55 452 36 436 36C422 36 422 50 432 52"/><path d="M290 55C304 55 308 74 324 74C338 74 338 60 328 58"/><path d="M470 55C456 55 452 74 436 74C422 74 422 60 432 58"/><path d="M345 55H360M400 55H415" stroke-width="2"/></g><g fill="url(#zbgc)" stroke="#b8872e" stroke-width="1.5" stroke-linejoin="round"><path d="M380 12L389 46L424 55L389 64L380 98L371 64L336 55L371 46Z"/></g><g fill="#fff3c4"><circle cx="380" cy="55" r="7"/></g><g fill="#e6c26a"><circle cx="20" cy="55" r="3"/><circle cx="740" cy="55" r="3"/><circle cx="324" cy="55" r="3"/><circle cx="436" cy="55" r="3"/></g></svg></div></section>';
     h += '<div class="zb-miniclock" dir="ltr" id="zb-miniclock"><div class="zb-mc-t" id="zb-mc-hm"></div><div class="zb-mc-d" id="zb-mc-d" dir="rtl"></div></div>';
