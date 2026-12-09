@@ -586,6 +586,18 @@ body {
 .zb-dedications {
   width: 100%;
   max-width: 1400px;
+  display: flex;
+  display: -webkit-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.zb-dedications .zb-dedication {
+  width: 100%;
+}
+.zb-dedications .zb-dedication-mem {
+  width: auto;
+  max-width: 100%;
+  padding: 26px 84px;
 }
 .zb-dedication {
   position: relative;
@@ -598,7 +610,7 @@ body {
   text-align: center;
 }
 .zb-dedication + .zb-dedication {
-  margin-top: 16px;
+  margin-top: 26px;
 }
 .zb-dedication-name {
   font-family:
@@ -613,9 +625,6 @@ body {
   line-height: 1.25;
 }
 .zb-dedication-line {
-  position: relative;
-  margin-top: 34px;
-  padding-top: 30px;
   font-family: "Frank Ruhl Libre", Georgia, serif;
   font-size: 66px;
   font-weight: 700;
@@ -624,16 +633,6 @@ body {
   color: #e6c26a;
   text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
   unicode-bidi: isolate;
-}
-.zb-dedication-line:before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 420px;
-  height: 2px;
-  margin-left: -210px;
-  background: linear-gradient(90deg, rgba(230, 194, 106, 0) 0%, rgba(230, 194, 106, 0.95) 50%, rgba(230, 194, 106, 0) 100%);
 }
 .zb-dedication-footer {
   margin-top: 26px;
@@ -1501,8 +1500,8 @@ body,.file-card{-webkit-font-smoothing:antialiased;text-rendering:geometricPreci
       h += '<div class="zb-dedications">';
       for (var j = 0; j < DEDICATIONS.length; j++) {
         h += '<div class="zb-dedication"><span class="zb-fc zb-fc-tl"></span><span class="zb-fc zb-fc-tr"></span><span class="zb-fc zb-fc-bl"></span><span class="zb-fc zb-fc-br"></span><div class="zb-dedication-name">' + esc(DEDICATIONS[j].name).replace(/^(\u05DC\u05D6\u05DB\u05D5\u05EA) /, "$1<br>") + "</div>";
-        if (DEDICATIONS[j].line) h += '<div class="zb-dedication-line" dir="rtl">' + esc(DEDICATIONS[j].line || "") + "</div>";
         h += "</div>";
+        if (DEDICATIONS[j].line) h += '<div class="zb-dedication zb-dedication-mem"><span class="zb-fc zb-fc-tl"></span><span class="zb-fc zb-fc-tr"></span><span class="zb-fc zb-fc-bl"></span><span class="zb-fc zb-fc-br"></span><div class="zb-dedication-line" dir="rtl">' + esc(DEDICATIONS[j].line || "") + "</div></div>";
       }
       h += "</div>";
     }
