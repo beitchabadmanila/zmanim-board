@@ -1400,17 +1400,16 @@ body,.file-card{-webkit-font-smoothing:antialiased;text-rendering:geometricPreci
           dayState.sunsetMins = hmToMins(z.shkiaNireit);
         }
         if (z.tzeitHaKochavim) dayState.times.tzeit = z.tzeitHaKochavim;
-        // candle lighting / havdalah are for Friday / Saturday: exact only on those days
-        if (dayState.dow === 5 && z.hadlakatNerot) dayState.candles = z.hadlakatNerot;
-        if (dayState.dow === 6 && z.tzeitShabbat) dayState.havdalah = z.tzeitShabbat;
+        // candle lighting / havdalah come verbatim from zmanim.org.il, never computed locally
+        if (z.hadlakatNerot) dayState.candles = z.hadlakatNerot;
+        if (z.tzeitShabbat) dayState.havdalah = z.tzeitShabbat;
         if (info.parsha) dayState.parasha = info.parsha;
         // re-evaluate the Hebrew date rollover with the exact sunset
         computeHebrewOnly(dateStr);
       }
-      refineParashaFromHebcal();
       renderDynamic();
     }, function() {
-      refineFromHebcal(dateStr);
+      // no fallback calendar: the board keeps its own computed values until zmanim.org.il answers
     });
   }
   function computeHebrewOnly(dateStr) {
@@ -1424,18 +1423,6 @@ body,.file-card{-webkit-font-smoothing:antialiased;text-rendering:geometricPreci
     dayState.hebrew = hebrewDateStr(h);
     dayState.special = specialDays(h, abs);
     dayState.hyKey = HY_MONTH[h.hm] + "|" + h.hd;
-  }
-  function refineParashaFromHebcal() {
-    xhrJson("https://www.hebcal.com/shabbat?cfg=json&latitude=" + LAT + "&longitude=" + LNG + "&M=on", function(data) {
-      var items = data && data.items || [];
-      for (var i = 0; i < items.length; i++) {
-        if (items[i].category === "parashat" && items[i].hebrew) dayState.parasha = items[i].hebrew;
-      }
-      renderDynamic();
-    });
-  }
-  function refineFromHebcal(dateStr) {
-    refineParashaFromHebcal();
   }
   var G_WEEKDAYS = ["\u05D9\u05D5\u05DD \u05E8\u05D0\u05E9\u05D5\u05DF", "\u05D9\u05D5\u05DD \u05E9\u05E0\u05D9", "\u05D9\u05D5\u05DD \u05E9\u05DC\u05D9\u05E9\u05D9", "\u05D9\u05D5\u05DD \u05E8\u05D1\u05D9\u05E2\u05D9", "\u05D9\u05D5\u05DD \u05D7\u05DE\u05D9\u05E9\u05D9", "\u05D9\u05D5\u05DD \u05E9\u05D9\u05E9\u05D9", "\u05E9\u05D1\u05EA"];
   function wdLabel(mn) {
