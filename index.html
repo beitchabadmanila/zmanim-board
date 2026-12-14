@@ -1307,6 +1307,33 @@ body,.file-card{-webkit-font-smoothing:antialiased;text-rendering:geometricPreci
     }
     return false;
   }
+  function shabbatPick(mn, y, m, d) {
+    // Which Shabbat the slide shows: the coming Friday, except that on Shabbat
+    // itself the current Shabbat is kept until its havdalah time has passed.
+    var nowMins = mn.getHours() * 60 + mn.getMinutes();
+    var dow = mn.getDay();
+    var toFri = (5 - dow + 7) % 7;
+    if (dow === 6) toFri = nowMins < dayState.havMinsToday ? -1 : 6;
+    var friAbs = g2abs(y, m, d) + toFri;
+    var satAbs = friAbs + 1;
+    var f = abs2greg(friAbs);
+    var s = abs2greg(satAbs);
+    var friSet = sunMinutes(f[0], f[1], f[2], 90.833, false) || 1044;
+    var satSet = sunMinutes(s[0], s[1], s[2], 90.833, false) || friSet + 1;
+    dayState.friAbs = friAbs;
+    dayState.satAbs = satAbs;
+    dayState.friSet = friSet;
+    dayState.satSet = satSet;
+    dayState.mevarchim = isMevarchim(satAbs);
+    dayState.candles = minsToTime(friSet + CAL.candles);
+    dayState.havdalah = minsToTime(satSet + CAL.hav);
+    // times straight from zmanim.org.il, when they belong to the Shabbat being shown
+    var api = dayState.apiShabbat;
+    if (api && api.satAbs === satAbs) {
+      if (api.candles) dayState.candles = api.candles;
+      if (api.havdalah) dayState.havdalah = api.havdalah;
+    }
+  }
   function computeDay(dateStr) {
     var parts = dateStr.split("-");
     var y = +parts[0], m = +parts[1], d = +parts[2];
@@ -1330,21 +1357,10 @@ body,.file-card{-webkit-font-smoothing:antialiased;text-rendering:geometricPreci
     dayState.hebrew = hebrewDateStr(h);
     dayState.special = specialDays(h, abs);
     dayState.hyKey = HY_MONTH[h.hm] + "|" + h.hd;
-    var dow = mn.getDay();
-    var toFri = (5 - dow + 7) % 7;
-    if (dow === 6) toFri = 6;
-    var friAbs = g2abs(y, m, d) + toFri;
-    var satAbs = friAbs + 1;
-    var f = abs2greg(friAbs);
-    var s = abs2greg(satAbs);
-    var friSet = sunMinutes(f[0], f[1], f[2], 90.833, false) || 1044;
-    var satSet = sunMinutes(s[0], s[1], s[2], 90.833, false) || friSet + 1;
-    dayState.friSet = friSet;
-    dayState.satSet = satSet;
-    dayState.dow = dow;
-    dayState.mevarchim = isMevarchim(satAbs);
-    dayState.candles = minsToTime(friSet + CAL.candles);
-    dayState.havdalah = minsToTime(satSet + CAL.hav);
+    dayState.dow = mn.getDay();
+    var todaySet = sunMinutes(y, m, d, 90.833, false) || 1044;
+    dayState.havMinsToday = todaySet + CAL.hav;
+    shabbatPick(mn, y, m, d);
   }
   function abs2greg(abs) {
     var y = Math.floor((abs - 1) / 365.2425) + 1;
@@ -1416,10 +1432,15 @@ body,.file-card{-webkit-font-smoothing:antialiased;text-rendering:geometricPreci
           dayState.sunsetMins = hmToMins(z.shkiaNireit);
         }
         if (z.tzeitHaKochavim) dayState.times.tzeit = z.tzeitHaKochavim;
-        // candle lighting / havdalah come verbatim from zmanim.org.il, never computed locally
-        if (z.hadlakatNerot) dayState.candles = z.hadlakatNerot;
-        if (z.tzeitShabbat) dayState.havdalah = z.tzeitShabbat;
         if (info.parsha) dayState.parasha = info.parsha;
+        // candle lighting / havdalah come verbatim from zmanim.org.il, never computed locally.
+        // They are kept for the Shabbat they belong to, and the havdalah of the current
+        // Shabbat is what decides when the slide moves on to the next one.
+        var mnR = manilaNow();
+        var rDow = mnR.getDay();
+        var rSat = g2abs(mnR.getFullYear(), mnR.getMonth() + 1, mnR.getDate()) + (rDow === 6 ? 0 : ((5 - rDow + 7) % 7) + 1);
+        dayState.apiShabbat = { satAbs: rSat, candles: z.hadlakatNerot || null, havdalah: z.tzeitShabbat || null };
+        if (rDow === 6 && z.tzeitShabbat) dayState.havMinsToday = hmToMins(z.tzeitShabbat);
         // re-evaluate the Hebrew date rollover with the exact sunset
         computeHebrewOnly(dateStr);
       }
@@ -1439,6 +1460,7 @@ body,.file-card{-webkit-font-smoothing:antialiased;text-rendering:geometricPreci
     dayState.hebrew = hebrewDateStr(h);
     dayState.special = specialDays(h, abs);
     dayState.hyKey = HY_MONTH[h.hm] + "|" + h.hd;
+    shabbatPick(mn, +parts[0], +parts[1], +parts[2]);
   }
   var G_WEEKDAYS = ["\u05D9\u05D5\u05DD \u05E8\u05D0\u05E9\u05D5\u05DF", "\u05D9\u05D5\u05DD \u05E9\u05E0\u05D9", "\u05D9\u05D5\u05DD \u05E9\u05DC\u05D9\u05E9\u05D9", "\u05D9\u05D5\u05DD \u05E8\u05D1\u05D9\u05E2\u05D9", "\u05D9\u05D5\u05DD \u05D7\u05DE\u05D9\u05E9\u05D9", "\u05D9\u05D5\u05DD \u05E9\u05D9\u05E9\u05D9", "\u05E9\u05D1\u05EA"];
   function wdLabel(mn) {
